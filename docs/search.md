@@ -20,7 +20,7 @@
 | 조건 | 목돈만들기, 상품 상세 | 단기예치 |
 |---|---|---|
 | 토큰 | 유효한 액세스 토큰, 권한 `RECOMMENDATION` 또는 `ADMIN` (약관 동의) | 같음 |
-| 대분류 입력 | 저축기간 옵션을 고르거나 `category`를 보냄. 상품 상세는 `category`를 받지 않으므로 저축기간 옵션 | 같음 |
+| 대분류 입력 | 저축기간 옵션을 고르거나 `category`를 보냄 | 같음 |
 | 은행 우대 조건 옵션 (`categoryId` 6) | 1개 이상 | 1개 이상 |
 | 금액 | `monthlySavingsGoal` 있음 | `depositAmount`가 0보다 큼 |
 | 거래 이력 | `neverUsedBanks`, `maturedSavingBanks`가 null이 아님 (빈 배열은 입력한 것으로 봄) | 같음 |
@@ -523,9 +523,10 @@
 | body | `options` | array<object> | X | 1단계 옵션. 구조와 처리 규칙은 [`POST /search/products`](#post-search-products)와 같지만 필드 검증은 하지 않습니다. |
 | body | `options[].categoryId` | number | X | 카테고리 ID |
 | body | `options[].optionId` | number | X | 옵션 ID |
+| body | `category` | string | X | 대분류. `LONG_TERM` 또는 `SHORT_TERM`. 검색 요청에 보낸 값을 그대로 넣고, 없으면 저축기간 옵션으로 정합니다. |
 | body | `detailedOptions` | object | X | 2단계 입력. 필드는 [`POST /search/products`](#post-search-products)와 같고 모두 선택입니다. |
 
-본문 전체를 생략해도 됩니다. 목록에서 들어올 때는 검색에 보낸 `options`, `detailedOptions`를 그대로 같이 보내야 목록과 같은 점수와 지표를 받습니다.
+본문 전체를 생략해도 됩니다. 목록에서 들어올 때는 검색에 보낸 `options`, `detailedOptions`, `category`를 그대로 같이 보내야 목록과 같은 점수와 지표를 받습니다. 결과 화면에서 대분류를 바꾼 뒤라면 `category`가 없을 때 적합도와 `#최고이율`이 카드와 달라집니다.
 
 ```json
 {

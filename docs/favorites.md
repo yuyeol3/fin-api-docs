@@ -120,6 +120,7 @@
 | body | `options` | array<object> | X | 선택한 카테고리 옵션 목록 |
 | body | `options[].categoryId` | number | X | 카테고리 ID. [GET /api/categories](category.md#get-api-categories)의 `categoryId` |
 | body | `options[].optionId` | number | X | 옵션 ID. 같은 응답의 `optionId` |
+| body | `category` | string | X | 대분류. `LONG_TERM` 또는 `SHORT_TERM`. 검색 요청에 보낸 값을 그대로 넣어야 적합도와 `#최고이율`이 추천 목록과 같게 나옵니다. 없으면 저축기간 옵션으로 정합니다. |
 | body | `detailedOptions` | object | X | 상세 조건 |
 | body | `detailedOptions.birthdate` | string (yyyy-MM-dd) | X | 생년월일 |
 | body | `detailedOptions.annualIncome` | number | X | 연소득 |
