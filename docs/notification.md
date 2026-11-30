@@ -10,8 +10,6 @@
 
 이 문서의 엔드포인트는 응답을 `data`로 감싸지 않습니다.
 
-> Fin-BE#51(`27162ee`, 머지 전) 기준입니다.
-
 ## POST /notifications/email/send-verification
 
 인증 메일을 보냅니다. 메일의 링크는 서버의 [GET /notifications/email/verify](#get-notifications-email-verify)를 가리키고, 24시간 동안 한 번 쓸 수 있습니다.
