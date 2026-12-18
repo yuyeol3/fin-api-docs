@@ -87,5 +87,6 @@ Fin-BE는 springdoc으로 OpenAPI 문서를 만들고, dev와 test 프로필에�
 - 위치 값: `path`, `query`, `body`, `header`, `cookie`.
 - 타입 값: JSON 기준 `string`, `number`, `boolean`, `object`, `array<타입>`. 날짜는 `string (yyyy-MM-dd)`처럼 형식을 붙이고, 열거형은 설명 칸에 허용 값을 모두 적습니다.
 - 중첩 필드는 `data.items[].name`처럼 점 경로로 씁니다.
+- 원시 HTML은 쓰지 않습니다. 렌더러가 `array<object>` 같은 표기를 살리려고 원시 HTML을 글자 그대로 보여주므로, `<br>`, `<details>` 같은 태그도 렌더링되지 않습니다.
 - 도메인에 고유한 오류가 없으면 `### 오류` 절을 생략합니다.
 - 다른 문서의 엔드포인트는 `[POST /auth/refresh](auth.md#post-auth-refresh)`처럼 링크합니다. 앵커는 제목을 소문자로 바꾸고 영문, 숫자, 한글 외의 문자를 `-`로 바꾼 값입니다.
