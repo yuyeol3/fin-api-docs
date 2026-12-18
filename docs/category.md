@@ -78,4 +78,4 @@
 | 6 | 은행 우대 조건 | 34 | 자동이체 우대 | `BANK_AUTO_TRANSFER` |
 | 6 | 은행 우대 조건 | 35 | 마케팅동의 OK | `BANK_MARKETING` |
 
-키워드 코드는 응답에 나오지 않습니다. 검색 결과의 키워드 필드(`keywords`, `badgeKeywords` 등)를 옵션과 맞춰 볼 때 참고합니다.
+키워드 코드는 응답에 나오지 않습니다. 검색 결과의 키워드 필드(`keywords`, `keywordCode`)를 옵션과 맞춰 볼 때 참고합니다.
