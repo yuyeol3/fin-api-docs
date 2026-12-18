@@ -1,13 +1,13 @@
 # 상품 검색
 
-추천 입력 폼, 조건 기반 상품 추천, 상품명 검색, 상품 상세를 다룹니다. 이 문서의 엔드포인트는 모두 `data`로 감싸지 않고 결과를 그대로 반환합니다.
+추천 입력 폼, 조건 기반 상품 추천, 상품명 검색, 상품 상세(한 건, 여러 건)를 다룹니다. 이 문서의 엔드포인트는 모두 `data`로 감싸지 않고 결과를 그대로 반환합니다.
 
 추천 입력은 두 부분으로 나뉩니다.
 
 - `options`: 1단계(STEP1)에서 고른 옵션입니다. [`GET /api/categories`](category.md#get-api-categories)로 받은 `categoryId`, `optionId` 쌍을 그대로 담습니다.
 - `detailedOptions`: 2단계(STEP2) 상세 입력입니다. 필드 구성은 [`POST /search/products`](#post-search-products)의 요청 표에 적었습니다.
 
-상품은 하나 이상의 옵션(`productPropertyId`)을 가집니다. 옵션은 저축기간, 금리, 가입 조건이 다른 같은 상품의 변형입니다. 목록 응답의 `productPropertyId`는 그 행이 어느 옵션 기준인지를 뜻하고, 상세 조회 때 그대로 넘깁니다.
+상품은 하나 이상의 옵션(`productPropertyId`)을 가집니다. 옵션은 저축기간, 금리, 가입 조건이 다른 같은 상품의 변형입니다. 목록 응답의 `productPropertyId`는 그 행이 어느 옵션 기준인지를 뜻하고, 상세 조회 때 그대로 넘깁니다. 목록 카드에 상세 정보가 필요하면 상품마다 단건 상세를 부르지 말고 [`POST /search/products/details`](#post-search-products-details)로 한 번에 받습니다.
 
 | 값 | 의미 |
 |---|---|
@@ -17,7 +17,7 @@
 
 `POST /search/products`와 상품 상세는 공개 엔드포인트지만 토큰이 있으면 개인화 지표(실수령액, 내가 받을 수 있는 금리, 기여금 등)를 더 채웁니다. 토큰이 만료되었거나 잘못되어도 401을 내지 않고 비로그인 요청으로 처리합니다. 개인화는 아래 조건을 모두 만족할 때만 켜집니다.
 
-| 조건 | 목돈만들기, 상품 상세 | 단기예치 |
+| 조건 | 목돈만들기 | 단기예치 |
 |---|---|---|
 | 토큰 | 유효한 액세스 토큰, 권한 `RECOMMENDATION` 또는 `ADMIN` (약관 동의) | 같음 |
 | 대분류 입력 | 저축기간 옵션을 고르거나 `category`를 보냄 | 같음 |
@@ -26,7 +26,9 @@
 | 거래 이력 | `neverUsedBanks`, `maturedSavingBanks`가 null이 아님 (빈 배열은 입력한 것으로 봄) | 같음 |
 | 그 밖의 상세 입력 | `birthdate`, `annualIncome`, `householdSize`, `householdIncomePercent`가 모두 있음 | `birthdate` 있음 |
 
-키워드 필드(`keywords`, `badgeKeywords`, `keywordCode`)에는 아래 코드가 나옵니다.
+상품 상세는 요청의 대분류(`category`, 없으면 저축기간 옵션으로 정한 값)에 맞는 열을 씁니다. 그래서 단기예치 목록에서 들어온 상세는 `monthlySavingsGoal` 없이도 잠기지 않습니다.
+
+키워드 필드(`keywords`, `keywordCode`)에는 아래 코드가 나옵니다.
 
 | 코드 | 의미 |
 |---|---|
@@ -117,8 +119,8 @@
 
 | 대분류 | 조건 | 채우는 필드 |
 |---|---|---|
-| `LONG_TERM` (목돈만들기) | `category`가 `LONG_TERM`, 또는 `category` 없이 저축기간 6개월 이상 | `governmentRanked`, `bankRanked`, `governmentTop3`, `bankTop3`, `governmentRateRanked`, `bankRateRanked`, `subscriptionProducts`, `productCardSummaries` |
-| `SHORT_TERM` (단기예치) | `category`가 `SHORT_TERM`, 또는 `category` 없이 저축기간 1개월이나 3개월 | `parkingProducts`, `depositSavingsProducts`, `productCardSummaries`(항상 빈 배열) |
+| `LONG_TERM` (목돈만들기) | `category`가 `LONG_TERM`, 또는 `category` 없이 저축기간 6개월 이상 | `governmentRanked`, `bankRanked`, `governmentTop3`, `bankTop3`, `governmentRateRanked`, `bankRateRanked`, `subscriptionProducts` |
+| `SHORT_TERM` (단기예치) | `category`가 `SHORT_TERM`, 또는 `category` 없이 저축기간 1개월이나 3개월 | `parkingProducts`, `depositSavingsProducts` |
 
 다른 대분류의 목록 필드는 null입니다. `category`도 저축기간 옵션도 없으면 `S005`입니다.
 
@@ -251,26 +253,6 @@
   "subscriptionProducts": [],
   "parkingProducts": null,
   "depositSavingsProducts": null,
-  "productCardSummaries": [
-    {
-      "productId": 102,
-      "productPropertyId": 330,
-      "productType": "SAVING",
-      "badgeKeywords": ["BENEFIT_EASY_CONDITION", "BANK_SALARY_TRANSFER", "BENEFIT_MAX_INTEREST"],
-      "saveTrms": [6, 12, 24, 36],
-      "minMonthlyLimit": 1000,
-      "maxMonthlyLimit": 3000000,
-      "minDepositAmount": null,
-      "maxDepositAmount": null,
-      "matchScore": 100.0,
-      "baseRate": 3.7,
-      "maxRate": 4.3,
-      "achievableRate": null,
-      "expectedTotalContribution": null,
-      "effectiveMonthlyDeposit": null,
-      "contributionPeriodMonths": null
-    }
-  ],
   "eligibleProductCount": 95,
   "needsDepositAmount": true,
   "needsMonthlySavingsGoal": false
@@ -335,7 +317,6 @@
       "expectedTotalContribution": null
     }
   ],
-  "productCardSummaries": [],
   "eligibleProductCount": 76,
   "needsDepositAmount": false,
   "needsMonthlySavingsGoal": true
@@ -403,23 +384,6 @@
 | `parkingProducts[].officialChannelUrl` | string | 항상 null |
 | `parkingProducts[].officialChannelName` | string | 금융사 이름 (`providerName`과 같음) |
 | `depositSavingsProducts` | array<object> | 예적금 실수령액순 목록 (단기예치). 구조는 `governmentRateRanked`와 같습니다. 개인화 조건을 만족하지 못하면 `netReturn`을 null로 가립니다. |
-| `productCardSummaries` | array<object> | 목록 카드 표시용 요약. 단기예치에서는 항상 빈 배열 |
-| `productCardSummaries[].productId` | number | 상품 ID |
-| `productCardSummaries[].productPropertyId` | number | 옵션 ID. 목록 행의 `productPropertyId`와 짝을 맞출 때 씁니다. |
-| `productCardSummaries[].productType` | string | 상품 유형. `DEPOSIT`, `SAVING`, `PARKING`, `POLICY`, `SUBSCRIPTION` 중 하나 |
-| `productCardSummaries[].badgeKeywords` | array<string> | 카드 배지 키워드. 이 옵션의 키워드에서 `REGION_*`을 뺀 값 |
-| `productCardSummaries[].saveTrms` | array<number> | 이 상품에서 가입 가능한 옵션들의 저축기간(개월), 오름차순 |
-| `productCardSummaries[].minMonthlyLimit` | number | 월 최소 납입액(원). 없으면 null |
-| `productCardSummaries[].maxMonthlyLimit` | number | 월 최대 납입액(원). 없으면 null |
-| `productCardSummaries[].minDepositAmount` | number | 최소 예치액(원). 없으면 null |
-| `productCardSummaries[].maxDepositAmount` | number | 최대 예치액(원). 없으면 null |
-| `productCardSummaries[].matchScore` | number | 적합도 총점 (적합도순 목록의 `totalScore`와 같은 값) |
-| `productCardSummaries[].baseRate` | number | 기본금리(%). 공시하지 않으면 null |
-| `productCardSummaries[].maxRate` | number | 최고금리(%). 공시하지 않으면 null |
-| `productCardSummaries[].achievableRate` | number | 내가 받을 수 있는 금리 또는 기여금 연 환산 수익률(%). `tabBEnabled`가 `true`이고 비교 가능한 상품일 때만 채우고, 아니면 null |
-| `productCardSummaries[].expectedTotalContribution` | number | 예상 만기 기여금 총액(원). 정부 상품(청약 제외)이고 `tabBEnabled`가 `true`일 때만 채웁니다. |
-| `productCardSummaries[].effectiveMonthlyDeposit` | number | 실제 반영되는 본인 월 납입액(원). `monthlySavingsGoal`과 상품 월 한도 중 작은 값. 채우는 조건은 위와 같습니다. |
-| `productCardSummaries[].contributionPeriodMonths` | number | 기여 기간(개월). 채우는 조건은 위와 같습니다. |
 | `eligibleProductCount` | number | 가입 가능한 상품 수. 목돈만들기는 정부와 은행 상품 수, 단기예치는 저축기간이 맞는(고른 기간이 없으면 1개월, 3개월) 은행 예적금 상품 수와 파킹통장 상품 수의 합 |
 | `needsDepositAmount` | boolean | 단기예치로 바꾸려면 예치 희망액을 더 입력받아야 하는지. 목돈만들기 결과에서 `depositAmount`가 없거나 0 이하면 `true`. 단기예치 결과에서는 항상 `false` |
 | `needsMonthlySavingsGoal` | boolean | 목돈만들기로 바꾸려면 월 저축 가능액을 더 입력받아야 하는지. 단기예치 결과에서 `monthlySavingsGoal`이 없으면 `true`. 목돈만들기 결과에서는 항상 `false` |
@@ -693,4 +657,58 @@
 | 상태 | 코드 | 상황 |
 |---|---|---|
 | 404 | `S003` | 상품이 없거나, `productPropertyId`가 이 상품의 옵션이 아닌 경우 |
+| 404 | `S001` | 옵션의 `categoryId`가 1~6이 아니거나 옵션의 실제 카테고리와 다른 경우 |
+
+## POST /search/products/details
+
+여러 상품의 상세를 한 번에 조회합니다. 검색 결과 카드처럼 상세가 여러 건 필요할 때 씁니다. 항목마다 [`POST /search/products/{productId}/detail`](#post-search-products-productid-detail)과 같은 값을 돌려줍니다.
+
+- 인증: 공개 (개인화 조건은 단건 상세와 같습니다)
+
+### 요청
+
+| 위치 | 이름 | 타입 | 필수 | 설명 |
+|---|---|---|---|---|
+| body | `items` | array<object> | O | 조회할 상품. 1개 이상 200개 이하 |
+| body | `items[].productId` | number | O | 상품 ID |
+| body | `items[].productPropertyId` | number | X | 목록 행의 옵션 ID. 없으면 단건 상세처럼 대표 옵션을 고르고 개인화 지표를 잠급니다. |
+| body | `options` | array<object> | X | 1단계 옵션. 단건 상세와 같고 모든 항목에 공통으로 씁니다. |
+| body | `options[].categoryId` | number | X | 카테고리 ID |
+| body | `options[].optionId` | number | X | 옵션 ID |
+| body | `category` | string | X | 대분류. `LONG_TERM` 또는 `SHORT_TERM`. 단건 상세와 같습니다. |
+| body | `detailedOptions` | object | X | 2단계 입력. 단건 상세와 같습니다. |
+
+검색 조건(`options`, `detailedOptions`, `category`)은 한 요청의 모든 항목에 공통입니다. 검색에 보낸 값을 그대로 넣어야 목록과 같은 점수와 지표를 받습니다.
+
+```json
+{
+  "items": [
+    { "productId": 111, "productPropertyId": 353 },
+    { "productId": 80, "productPropertyId": 263 }
+  ],
+  "options": [
+    { "categoryId": 3, "optionId": 40 },
+    { "categoryId": 6, "optionId": 32 }
+  ],
+  "detailedOptions": { "birthdate": "2000-01-01", "monthlySavingsGoal": 500000 },
+  "category": "LONG_TERM"
+}
+```
+
+### 응답
+
+`200 OK`. `data`로 감싸지 않고 배열을 그대로 반환합니다.
+
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| `[]` | array<object> | 상품 상세. 원소 구조는 [`POST /search/products/{productId}/detail`](#post-search-products-productid-detail)의 응답과 같습니다. |
+
+- `items`에 넣은 순서대로 돌려줍니다. 같은 항목을 여러 번 넣으면 그만큼 돌려줍니다.
+- 없는 상품이나, `productPropertyId`가 그 상품의 옵션이 아닌 항목은 오류 없이 빼고 돌려줍니다(단건 상세는 `S003`). 그래서 응답 길이가 `items`보다 짧을 수 있으니 `productId`, `productPropertyId`로 짝을 맞춥니다.
+
+### 오류
+
+| 상태 | 코드 | 상황 |
+|---|---|---|
+| 400 | `C003` | `items`가 없거나 비었거나 200개를 넘는 경우, `items[].productId`가 없는 경우 |
 | 404 | `S001` | 옵션의 `categoryId`가 1~6이 아니거나 옵션의 실제 카테고리와 다른 경우 |

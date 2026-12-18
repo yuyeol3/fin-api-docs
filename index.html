@@ -243,6 +243,13 @@
 const METHOD_HEADING = /^(GET|POST|PUT|PATCH|DELETE)\s+(\S+)$/;
 const AUTH_TAG = { '공개': 'public', '로그인': 'login', '약관 동의': 'agreed' };
 
+// 명세는 원시 HTML을 쓰지 않는다. 표의 타입 표기 `array<object>`가 태그로 해석되지 않게 글자 그대로 보여준다.
+marked.use({
+  renderer: {
+    html: ({ text }) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'),
+  },
+});
+
 // AGENTS.md의 앵커 규칙과 같다: 소문자, 영문·숫자·한글 외 문자는 '-'
 function slug(text) {
   return text.toLowerCase().replace(/[^a-z0-9가-힣]+/g, '-').replace(/^-+|-+$/g, '');

@@ -2,7 +2,7 @@
 
 Fin 백엔드([ApptiveDev/Fin-BE](https://github.com/ApptiveDev/Fin-BE))가 제공하는 HTTP API 명세입니다.
 
-- 기준 커밋: `298493d` (Fin-BE `main`, 2026-11-28)
+- 기준 커밋: `cd58a79` (Fin-BE `main`, 2026-12-18)
 - 개발 서버: `https://test-fin.duckdns.org`
 
 ## 문서 목록
@@ -10,7 +10,7 @@ Fin 백엔드([ApptiveDev/Fin-BE](https://github.com/ApptiveDev/Fin-BE))가 제�
 - [인증](docs/auth.md): OAuth 로그인, 토큰 재발급, 로그아웃
 - [회원](docs/user.md): 내 정보, 금융 프로필, 탈퇴
 - [약관](docs/term.md): 약관 조회와 동의
-- [상품 검색](docs/search.md): 추천 입력 폼, 상품 검색, 상품 상세
+- [상품 검색](docs/search.md): 추천 입력 폼, 상품 검색, 상품 상세(한 건, 여러 건)
 - [카테고리](docs/category.md): 카테고리 목록
 - [금융사](docs/provider.md): 은행 목록
 - [관심 상품](docs/favorites.md): 관심 상품 등록, 조회, 삭제
