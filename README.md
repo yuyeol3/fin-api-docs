@@ -2,7 +2,7 @@
 
 Fin 백엔드([ApptiveDev/Fin-BE](https://github.com/ApptiveDev/Fin-BE))가 제공하는 HTTP API 명세입니다.
 
-- 기준 커밋: `cd58a79` (Fin-BE `main`, 2026-12-18)
+- 기준 커밋: `3bb121b` (Fin-BE `main`, 2026-12-25)
 - 개발 서버: `https://test-fin.duckdns.org`
 
 ## 문서 목록
@@ -16,7 +16,7 @@ Fin 백엔드([ApptiveDev/Fin-BE](https://github.com/ApptiveDev/Fin-BE))가 제�
 - [관심 상품](docs/favorites.md): 관심 상품 등록, 조회, 삭제
 - [계산기](docs/calculator.md): 예적금 이자 계산
 - [캘린더](docs/calendar.md): 정책 일정, 월별 요약
-- [알림](docs/notification.md): 이메일 인증, 알림 설정, 수신거부
+- [알림](docs/notification.md): 이메일 인증, 알림 설정, 전체 알림 끄기, 가입 상품, 수신거부
 
 ## 공통 규칙
 

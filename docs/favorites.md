@@ -37,7 +37,8 @@
       "applyStatus": "AVAILABLE",
       "applyUrl": null,
       "officialChannelUrl": "https://spot.wooribank.com/",
-      "officialChannelName": "우리은행"
+      "officialChannelName": "우리은행",
+      "joinedProduct": { "id": 7, "maturityDate": "2027-01-15", "dday": 21, "matured": false }
     },
     {
       "MyfinId": 28,
@@ -55,7 +56,8 @@
       "applyStatus": "AVAILABLE",
       "applyUrl": "https://example.go.kr/apply",
       "officialChannelUrl": null,
-      "officialChannelName": null
+      "officialChannelName": null,
+      "joinedProduct": null
     }
   ],
   "showComparisonNotice": true
@@ -81,6 +83,11 @@
 | `items[].applyUrl` | string | 상품 자체 신청 URL. 없으면 `null` |
 | `items[].officialChannelUrl` | string | `applyUrl`이 없을 때 대신 안내할 기관 공식 채널 URL. 없으면 `null` |
 | `items[].officialChannelName` | string | 공식 채널 버튼에 쓸 기관명. `officialChannelUrl`과 짝 |
+| `items[].joinedProduct` | object | 이 상품을 가입 상품으로 등록했으면 그 정보, 아니면 `null`. 상품 단위라 같은 상품의 다른 옵션 카드에도 같은 값이 들어갑니다. 등록과 수정은 [POST /joined-products](notification.md#post-joined-products) |
+| `items[].joinedProduct.id` | number | 가입 상품 ID |
+| `items[].joinedProduct.maturityDate` | string (yyyy-MM-dd) | 만기일 |
+| `items[].joinedProduct.dday` | number | 오늘(Asia/Seoul)부터 만기일까지 남은 일수. 만기일이 지나면 음수 |
+| `items[].joinedProduct.matured` | boolean | 만기일이 지났는지. 만기 당일은 `false` |
 | `showComparisonNotice` | boolean | 정부 상품과 은행 상품이 섞여 있으면 `true` |
 
 신청 링크는 셋 중 하나만 채워집니다. 모집 마감이면 셋 다 `null`, 상품 자체 신청 URL이 있으면 `applyUrl`만, 없으면 기관 공식 채널(`officialChannelUrl`, `officialChannelName`)을, 그것도 없으면 셋 다 `null`입니다.
@@ -192,7 +199,8 @@
       "applyStatus": "AVAILABLE",
       "applyUrl": null,
       "officialChannelUrl": "https://spot.wooribank.com/",
-      "officialChannelName": "우리은행"
+      "officialChannelName": "우리은행",
+      "joinedProduct": { "id": 7, "maturityDate": "2027-01-15", "dday": 21, "matured": false }
     },
     {
       "MyfinId": 28,
@@ -216,7 +224,8 @@
       "applyStatus": "AVAILABLE",
       "applyUrl": "https://example.go.kr/apply",
       "officialChannelUrl": null,
-      "officialChannelName": null
+      "officialChannelName": null,
+      "joinedProduct": null
     }
   ],
   "showComparisonNotice": true

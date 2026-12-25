@@ -23,16 +23,18 @@
   "id": 12,
   "email": "user@example.com",
   "name": "김핀",
-  "userRole": "RECOMMENDATION"
+  "userRole": "RECOMMENDATION",
+  "emailVerified": true
 }
 ```
 
 | 필드 | 타입 | 설명 |
 |---|---|---|
 | `id` | number | 회원 ID |
-| `email` | string | 이메일. 값이 없으면 `null` |
+| `email` | string | 이메일. 알림 메일을 받는 주소이기도 합니다. 값이 없으면 `null` |
 | `name` | string | 이름 |
 | `userRole` | string | `BEFORE_AGREED`(필수 약관 미동의), `RECOMMENDATION`(필수 약관 동의), `ADMIN` 중 하나. DB에 저장된 역할이라, 약관 동의 직후처럼 액세스 토큰을 아직 재발급받지 않았으면 토큰의 권한과 다를 수 있습니다. |
+| `emailVerified` | boolean | `email`이 인증됐는지. 이메일 상태는 [GET /notifications/email](notification.md#get-notifications-email)에서 더 자세히 볼 수 있습니다. |
 
 ### 오류
 
@@ -42,7 +44,7 @@
 
 ## PATCH /user/me
 
-이메일이나 이름을 수정합니다. 보낸 필드만 바꾸고, 빠지거나 `null`인 필드는 그대로 둡니다.
+이름을 수정합니다. `name`이 빠지거나 `null`이면 아무것도 바꾸지 않습니다. 이메일은 바꿀 수 없고, 알림 받을 이메일은 [POST /notifications/email/send-verification](notification.md#post-notifications-email-send-verification)으로 인증을 거쳐 바꿉니다.
 
 - 인증: 로그인
 
@@ -50,14 +52,13 @@
 
 | 위치 | 이름 | 타입 | 필수 | 설명 |
 |---|---|---|---|---|
-| body | `email` | string | X | 새 이메일. 이메일 형식이어야 합니다. 빈 문자열은 형식 검사를 통과합니다. |
 | body | `name` | string | X | 새 이름. 보낼 때는 공백이 아닌 글자가 하나 이상 있어야 합니다. |
 
 ```json
 { "name": "김핀" }
 ```
 
-형식 검사에 걸리면 `C003`이고, `message`는 `올바른 이메일 형식이 아닙니다.` 또는 `이름은 공백일 수 없습니다.`입니다. 이메일은 지금 내 이메일과 다를 때만 다른 회원과 겹치는지 확인합니다. 내 이메일과 같은 값을 보내면 아무것도 바꾸지 않고 성공합니다.
+공백만 있는 이름이면 `C003`이고, `message`는 `이름은 공백일 수 없습니다.`입니다. 본문에 `email`을 보내도 오류 없이 무시합니다.
 
 ### 응답
 
@@ -68,11 +69,10 @@
 | 상태 | 코드 | 상황 |
 |---|---|---|
 | 404 | `U001` | 토큰의 회원이 없는 경우 |
-| 409 | `U002` | 보낸 `email`을 다른 회원이 이미 사용하는 경우 |
 
 ## DELETE /user/me
 
-회원 탈퇴합니다. 회원과 함께 리프레시 토큰, 금융 프로필, 약관 동의 기록, 관심 상품이 모두 삭제됩니다.
+회원 탈퇴합니다. 회원과 함께 리프레시 토큰, 금융 프로필, 약관 동의 기록, 관심 상품, 이메일 인증 기록, 알림 설정과 발송 일정, 가입 상품, 메일 발송 이력이 모두 삭제됩니다. 이메일 주소 단위인 수신거부 상태는 남습니다.
 
 - 인증: 로그인
 

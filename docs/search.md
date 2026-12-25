@@ -356,7 +356,7 @@
 | `governmentRateRanked[].providerName` | string | 금융사(기관) 이름. 청약 상품이면 null |
 | `governmentRateRanked[].source` | string | `ONTONG` 또는 `FSS` |
 | `governmentRateRanked[].baseRate` | number | 은행 상품은 기본금리(%). 정부 상품과 청약 상품은 0 |
-| `governmentRateRanked[].achievableRate` | number | 은행 상품은 기본금리에 충족한 우대금리를 더한 금리(%). 정부 상품은 기여금 연 환산 수익률(%)이고 계산할 수 없으면 0. 청약 상품은 0 |
+| `governmentRateRanked[].achievableRate` | number | 은행 상품은 기본금리에 충족한 우대금리를 더한 금리(%)이고, 최고금리(`maxRate`)를 넘으면 최고금리로 자릅니다. 정부 상품은 기여금 연 환산 수익률(%)이고 계산할 수 없으면 0. 청약 상품은 0 |
 | `governmentRateRanked[].rateComparable` | boolean | 금리 비교 대상 여부. 은행 상품은 `true`, 정부 상품은 수익률을 계산할 수 있을 때 `true`, 청약 상품은 `false` |
 | `governmentRateRanked[].isSubscription` | boolean | 청약 상품 여부 |
 | `governmentRateRanked[].subscriptionNote` | string | 청약 상품이면 `"청약: 금리 비교 대상 아님"`, 아니면 null |
@@ -637,7 +637,7 @@
 | `bank` | object | 은행 상품 금리 정보. 정부 상품, 청약 상품이거나 기준 옵션이 없으면 null |
 | `bank.baseRate` | number | 기준 옵션의 기본금리(%) |
 | `bank.maxRate` | number | 기준 옵션의 최고금리(%) |
-| `bank.achievableRate` | number | 내가 받을 수 있는 금리(%). 기본금리에 충족한 우대금리를 더한 값. 잠겼으면 null |
+| `bank.achievableRate` | number | 내가 받을 수 있는 금리(%). 기본금리에 충족한 우대금리를 더한 값이고, 최고금리를 넘으면 최고금리로 자릅니다. 잠겼으면 null |
 | `bank.metConditions` | array<object> | 충족한 우대 조건. 잠겼으면 빈 배열. 원소 구조는 `rateTable[].preferentialRates[]`와 같습니다. |
 | `bank.unmetConditions` | array<object> | 충족하지 못한 우대 조건. 잠겼으면 빈 배열. 원소 구조는 위와 같습니다. |
 | `rateTable` | array<object> | 금리표. 옵션 하나가 한 행입니다. 정부 상품은 기본금리나 최고금리가 있는 옵션만 넣습니다. 청약 상품이면 null |
