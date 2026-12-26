@@ -251,6 +251,7 @@
   "governmentRateRanked": [],
   "bankRateRanked": [],
   "subscriptionProducts": [],
+  "selectedSaveTrm": 12,
   "parkingProducts": null,
   "depositSavingsProducts": null,
   "eligibleProductCount": 95,
@@ -279,6 +280,7 @@
   "governmentRateRanked": null,
   "bankRateRanked": null,
   "subscriptionProducts": null,
+  "selectedSaveTrm": null,
   "parkingProducts": [
     {
       "productId": 158,
@@ -335,7 +337,7 @@
 | `tabs.tabDEnabled` | boolean | 단기예치 파킹통장 탭. 단기예치면 `true`, 목돈만들기면 `false` |
 | `governmentRanked` | array<object> | 정부 상품 적합도순 목록 (목돈만들기) |
 | `governmentRanked[].productId` | number | 상품 ID |
-| `governmentRanked[].productPropertyId` | number | 점수를 매긴 옵션 ID. 상품마다 옵션 하나만 나오며, 목록 정렬 규칙(`totalScore`, `tieBreaker`, 상품 이름)으로 가장 앞서는 옵션을 고릅니다. |
+| `governmentRanked[].productPropertyId` | number | 점수를 매긴 옵션 ID. 상품마다 옵션 하나만 나옵니다. 고른 저축기간과 같은 기간의 옵션이 있으면 그중에서, 없으면 전체 옵션 중에서 목록 정렬 규칙(`totalScore`, `tieBreaker`, 상품 이름)으로 가장 앞서는 옵션을 고릅니다. TOP3 목록은 저축기간을 보지 않고 정렬 규칙만으로 고릅니다. |
 | `governmentRanked[].productName` | string | 상품 이름. 공시 원문 끝의 괄호 표기(예: `(정액적립식)`)는 뗍니다. |
 | `governmentRanked[].providerName` | string | 금융사(기관) 이름 |
 | `governmentRanked[].source` | string | `ONTONG` 또는 `FSS` |
@@ -367,6 +369,7 @@
 | `governmentRateRanked[].expectedTotalContribution` | number | 예상 만기 기여금 총액(원). 정부 상품만 채우고, 계산할 수 없거나 은행 상품이면 null |
 | `bankRateRanked` | array<object> | 은행 상품 실수령액순 목록 (목돈만들기). 구조는 `governmentRateRanked`와 같습니다. `tabBEnabled`가 `false`면 빈 배열 |
 | `subscriptionProducts` | array<object> | 청약 상품 목록 (목돈만들기). 구조는 `governmentRateRanked`와 같습니다. `tabBEnabled`가 `false`면 빈 배열 |
+| `selectedSaveTrm` | number | 요청에서 고른 저축기간(개월). `governmentRateRanked`에서 고른 기간의 상품과 나머지를 나눌 때 씁니다. 고르지 않았거나 대분류와 맞지 않아 무시했으면 null. 단기예치 결과에서는 항상 null |
 | `parkingProducts` | array<object> | 파킹통장 목록 (단기예치) |
 | `parkingProducts[].productId` | number | 상품 ID |
 | `parkingProducts[].productPropertyId` | number | 옵션 ID. 상품이 아니라 옵션 단위로 나오므로 같은 상품이 여러 번 나올 수 있습니다. |
@@ -394,7 +397,8 @@
 - 적합도 배점은 정부 상품이 핵심 혜택 30, 현재 신분 30, 납입 한도 20, 저축기간 20이고 은행 상품이 은행 우대 조건 30, 핵심 혜택 30, 납입 한도 20, 저축기간 20입니다. 입력하지 않은 축의 배점은 나머지 축에 비율대로 나눕니다.
 - `governmentRanked`, `bankRanked`는 `totalScore` 내림차순, `tieBreaker` 내림차순, 상품 이름 오름차순으로 정렬합니다.
 - `governmentTop3`, `bankTop3`는 핵심 혜택 33, 납입 한도 33, 저축기간 34로 따로 점수를 매긴 상위 3개입니다.
-- `governmentRateRanked`는 비교 가능한 정부 상품(청약 제외)을 예상 기여금 총액, 수익률, 이름 순으로 정렬합니다. `bankRateRanked`는 세후 실수령액, 금리, 이름 순입니다. 둘 다 상품마다 옵션 하나만 남깁니다.
+- `governmentRateRanked`는 비교 가능한 정부 상품(청약 제외)을 상품마다 옵션 하나로 줄여 정렬합니다. 대표 옵션은 고른 저축기간과 같은 기간의 옵션을 먼저, 그 안에서 수익률이 높은 옵션을 고릅니다. 정렬은 대표 옵션의 저축기간이 고른 기간과 같은 상품을 먼저 두고, 그 안에서 예상 기여금 총액, 수익률, 이름 순입니다. 고른 기간의 정부 상품이 적어서 다른 기간 상품도 거르지 않고 뒤에 둡니다.
+- `bankRateRanked`는 고른 저축기간과 같은 기간의 은행 옵션만 남기고(고르지 않았으면 전체), 상품마다 세후 실수령액이 가장 큰 옵션 하나를 세후 실수령액, 금리, 이름 순으로 정렬합니다. 이 기간 필터는 `bankRateRanked`에만 적용하므로 `bankRanked`와 `#최고이율`(`BENEFIT_MAX_INTEREST`) 판단 대상은 바뀌지 않습니다.
 - 개인화가 켜지면 은행 우대 조건 점수에 첫거래, 재예치 우대(거래 이력 기반)도 반영합니다.
 
 실수령액 계산의 원금은 이렇게 잡습니다. 아래의 기준 기간은 고른 저축기간이 대분류에 속하면 그 기간이고, 고르지 않았거나 대분류와 맞지 않으면 옵션의 저축기간입니다.
@@ -515,7 +519,8 @@
 
 - `productPropertyId`를 보내면 그 옵션이 기준입니다. 이 상품의 옵션이 아니면 `S003`입니다. 모집이 끝난 옵션이어도 그대로 쓰고, 이때 금리표에는 그 옵션만 넣습니다.
 - 보내지 않으면 가입 가능한 옵션 중 최고금리, 기본금리가 높은 순(같으면 ID가 작은 순)으로 첫 옵션을 고릅니다. 가입 가능한 옵션이 없으면 전체 옵션에서 같은 방식으로 고릅니다.
-- 금리표와 `saveTrms`, `keywords`는 가입 가능한 옵션 전체(없으면 전체 옵션)를 기준으로 만듭니다.
+- 금리표와 `saveTrms`는 가입 가능한 옵션 전체(없으면 전체 옵션)를 기준으로 만듭니다.
+- `keywords`는 `productPropertyId`를 보내면 그 옵션의 키워드만으로 만듭니다. 카드에 보이는 옵션과 다른 기간 옵션의 `#최고이율`이나 기간 키워드가 붙지 않게 하려는 것입니다. 보내지 않으면 금리표 대상 옵션 전체의 키워드를 합칩니다.
 - `keywords`의 `BENEFIT_MAX_INTEREST`(은행 상품)는 `productPropertyId`와 `options`를 보냈으면 그 입력으로 가입 가능한 은행 옵션들, 아니면 가입 가능한 은행 옵션 전체의 최고금리 상위 30%를 기준으로 판단합니다.
 
 ### 응답
@@ -536,6 +541,7 @@
   "content": "영업점,인터넷,스마트폰,기타\n\n만기후 1개월 이내: 일반정기예금 기본이율의 50%",
   "contentSummary": "영업점, 인터넷, 스마트폰, 기타 채널을 통해 가입 가능하며, 1개월 이상 36개월 이하 월단위로 가입할 수 있습니다.",
   "saveTrms": [1, 6, 12, 24, 36],
+  "saveTrm": 12,
   "matchScore": 57.14285714285714,
   "minAge": null,
   "maxAge": null,
@@ -604,10 +610,11 @@
 | `sourceCode` | string | `ONTONG` 또는 `FSS` |
 | `productName` | string | 상품 이름 (괄호 표기 제거) |
 | `providerName` | string | 기준 옵션의 금융사(기관) 이름. 신청 버튼 문구에도 이 값을 씁니다. |
-| `keywords` | array<string> | 상품 키워드. 금리표 대상 옵션들의 키워드를 합친 값 |
+| `keywords` | array<string> | 상품 키워드. `productPropertyId`를 보냈으면 기준 옵션의 키워드, 아니면 금리표 대상 옵션들의 키워드를 합친 값 |
 | `content` | string | 상품 설명 원문 |
 | `contentSummary` | string | 상품 설명 요약. 없으면 null |
 | `saveTrms` | array<number> | 금리표 대상 옵션들의 저축기간(개월), 오름차순 |
+| `saveTrm` | number | 기준 옵션의 저축기간(개월). 옵션이 없는 상품이거나 기준 옵션에 저축기간이 없으면 null |
 | `matchScore` | number | 적합도 총점 (목록의 `totalScore`와 같은 기준). `productPropertyId`와 빈 배열이 아닌 `options`를 모두 보냈을 때만 계산하고, 아니면 null. 잠금 여부와 관계없이 채웁니다. |
 | `minAge` | number | 가입 최소 나이. 없으면 null |
 | `maxAge` | number | 가입 최대 나이. 없으면 null |
