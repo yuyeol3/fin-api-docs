@@ -2,7 +2,7 @@
 
 Fin 백엔드([ApptiveDev/Fin-BE](https://github.com/ApptiveDev/Fin-BE))가 제공하는 HTTP API 명세입니다.
 
-- 기준 커밋: `3bb121b` (Fin-BE `main`, 2026-12-25)
+- 기준 커밋: `d055056` (Fin-BE `main`, 2026-12-26)
 - 개발 서버: `https://test-fin.duckdns.org`
 
 ## 문서 목록
